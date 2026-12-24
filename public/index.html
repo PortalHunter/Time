@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6f9">
+  <title>Time Tracker — Daily work log</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="model.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark"><svg viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="9.5" stroke="currentColor" stroke-width="2"/><path d="M14 8v6l4 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div>Time Tracker<span>WORKDAY LOG</span></div></div>
+    <div class="top-actions"><button id="returnCompact" class="button secondary native-control" hidden>Quick tracker</button><span class="local-badge"><span class="dot"></span> Saved on this device</span><button id="settingsTop" class="button secondary"><span aria-hidden="true">⚙</span> Settings</button></div>
+  </header>
+  <main class="workspace">
+    <section class="intro"><div><div class="overline">YOUR WORKDAY</div><h1>Daily time tracker</h1><p>Track time against your charge codes, then export your daily work log.</p></div><div class="date-control"><button id="prevDay" aria-label="Previous day">‹</button><input id="reportDate" type="date" aria-label="Report date"><button id="nextDay" aria-label="Next day">›</button><button id="today" class="text-button">Today</button></div></section>
+    <section class="demo-bar" id="demoBar">
+      <div class="demo-label"><span class="demo-icon">◷</span><div><strong id="modeTitle">Demo mode</strong><span id="modeDescription">Simulated clock · local work data is separate</span></div></div>
+      <div class="demo-actions" id="demoActions"><input type="time" id="demoTime" aria-label="Simulated time"><select id="speed" aria-label="Clock speed"><option value="1">1× speed</option><option value="60">60× speed</option><option value="300">300× speed</option><option value="900">900× speed</option></select><button class="button secondary" id="play">▶ Run</button><button class="button secondary" id="advance">+15 min</button><button class="button plain" id="resetDemo">Reset demo</button></div>
+      <button id="modeToggle" class="button mode-button">Use real time</button>
+    </section>
+    <section class="metrics" aria-label="Daily totals">
+      <article class="metric"><span>Tracked time</span><strong id="totalTime">0h 0m</strong><small>Actual elapsed time</small></article>
+      <article class="metric"><span>Timesheet hours</span><strong id="decimalHours">0.0<span class="unit"> h</span></strong><small>Rounded to 0.1 hr per charge code</small></article>
+      <article class="metric"><span>Charge codes</span><strong id="projectCount">0</strong><small>Used during selected day</small></article>
+      <article class="metric"><span>Work blocks</span><strong id="blockCount">0</strong><small>Recorded activity intervals</small></article>
+    </section>
+    <section class="card timeline-card">
+      <div class="card-heading"><div><h2>Workday timeline</h2><p>See when each program was worked on.</p></div><button class="button secondary" id="exportTimeline">↓ Timeline</button></div>
+      <div id="timeline" class="timeline" aria-label="Color-coded workday timeline"></div>
+      <div id="legend" class="legend"></div>
+      <div class="session-heading"><h3>Activity log</h3><span id="activityCount"></span></div>
+      <div id="activity" class="activity"></div>
+    </section>
+    <section class="card sheet-card">
+      <div class="card-heading"><div><h2>Timesheet summary</h2><p>One cumulative row per work order. Use these values in your timesheet.</p></div><button class="button secondary" id="exportCsv">↓ CSV</button></div>
+      <div class="table-scroll"><table><thead><tr><th>Code</th><th id="dateColumn">Day</th><th>Total hours</th><th>Project / Work order</th><th>Reporting group</th><th>Operation num</th><th>Remove holiday</th><th>Employee approved</th><th>Comments</th></tr></thead><tbody id="sheetRows"></tbody><tfoot id="sheetTotal"></tfoot></table></div>
+      <div class="conversion"><strong>TIME CONVERSION</strong><span>0.1 = 6m</span><span>0.2 = 12m</span><span>0.3 = 18m</span><span>0.4 = 24m</span><span>0.5 = 30m</span><span>1.0 = 60m</span></div>
+    </section>
+    <footer class="footnote">Time Tracker · Your sessions and charge codes are stored locally.</footer>
+  </main>
+  <aside class="applet" aria-label="Quick time tracker">
+    <div class="applet-header"><span><span class="applet-dot"></span> QUICK TRACKER</span><div><button id="widgetSettings" aria-label="Charge code settings" title="Settings">⚙</button><button id="widgetToggle" aria-label="Minimize tracker" title="Minimize">−</button></div></div>
+    <div class="applet-body">
+      <div class="clock-row"><div><span id="clockLabel">SIMULATED TIME</span><div id="clock">10:15 <small>AM</small></div></div><span id="clockStatus" class="status-pill">Idle</span></div>
+      <div id="activeTimer" class="active-timer">Select a charge code to start tracking.</div>
+      <div class="program-heading"><span>CHARGE CODES</span><button class="text-button" id="editCodes">Edit</button></div>
+      <div id="programButtons" class="program-buttons"></div>
+      <button id="stopTimer" class="button stop-button" disabled>■ &nbsp; Stop tracking</button>
+      <button id="exportDay" class="button primary export-day">▤ &nbsp; End-of-day report</button>
+      <button id="openDashboard" class="button plain native-only">Open daily dashboard</button>
+      <div class="applet-note">Switching codes saves the previous time block.</div>
+    </div>
+  </aside>
+  <dialog id="settingsDialog">
+    <form id="settingsForm" method="dialog"><div class="dialog-heading"><div><h2>Charge code settings</h2><p>Customize the labels, work orders and colors.</p></div><button value="cancel" class="close-button" formnovalidate aria-label="Close">×</button></div>
+      <div id="settingsRows" class="settings-rows"></div><button type="button" class="button secondary" id="addCode">+ Add charge code</button>
+      <p class="settings-note">Changes apply to new activity. Existing intervals retain their original charge code.</p><p id="settingsError" class="error" role="alert"></p>
+      <div class="dialog-actions"><button class="button secondary" value="cancel" formnovalidate>Cancel</button><button class="button primary" id="saveSettings" value="save">Save settings</button></div>
+    </form>
+  </dialog>
+  <dialog id="exportDialog" class="daily-report">
+    <div class="dialog-heading report-heading"><div><div class="overline">DAILY WORK LOG</div><h2>End-of-day report</h2><p id="exportDateLabel"></p></div><button class="close-button" id="closeExport" aria-label="Close report">×</button></div>
+    <div class="report-totals"><div><span>Actual tracked time</span><strong id="reportActual"></strong></div><div><span>Timesheet hours</span><strong id="reportDecimal"></strong></div><div><span>Charge codes</span><strong id="reportCodes"></strong></div></div>
+    <section class="report-section"><div class="report-section-heading"><h3>Workday timeline</h3><span>Actual start and end times</span></div><div class="timeline" id="reportTimeline"></div><div class="legend" id="reportLegend"></div><div class="report-activity" id="reportActivity"></div></section>
+    <section class="report-section"><div class="report-section-heading"><h3>Timesheet entry</h3><span>Enter each row as shown</span></div><div class="table-scroll" id="reportTable"></div><div class="conversion"><strong>DECIMAL HOURS</strong><span>0.1 = 6m</span><span>0.2 = 12m</span><span>0.3 = 18m</span><span>0.4 = 24m</span><span>0.5 = 30m</span><span>1.0 = 60m</span></div></section>
+    <div class="report-footer"><p>Hours are rounded to the nearest 0.1 per work order.</p><div id="reportDownloads" class="report-downloads" hidden><button class="button secondary" id="downloadTimeline">↓ Timeline SVG</button><button class="button secondary" id="downloadCsv">↓ Timesheet CSV</button><button class="button primary" id="downloadBoth">↓ Both formats</button></div><button class="button primary" id="doneReport">Done</button></div>
+  </dialog>
+  <div id="toast" role="status" class="toast" hidden></div>
+</body>
+</html>

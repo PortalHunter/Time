@@ -1,0 +1,9 @@
+{
+  "name": "time-tracker-demo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser demonstration of a local daily charge-code time tracker",
+  "scripts": {
+    "test": "node --test test/model.test.cjs"
+  }
+}
